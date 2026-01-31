@@ -1,0 +1,922 @@
+{
+  "info": {
+    "name": "ECO GEN AI - Carbon Platform API",
+    "description": "Complete API collection for carbon tracking platform with model recommendations, limits, alerts, and team collaboration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "test_key_12345",
+      "type": "string"
+    },
+    {
+      "key": "project_id",
+      "value": "550e8400-e29b-41d4-a716-446655440001",
+      "type": "string"
+    },
+    {
+      "key": "alert_id",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string",
+      "description": "Replace with actual alert ID from GET /v1/alerts response"
+    },
+    {
+      "key": "user_id",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string",
+      "description": "Replace with actual user ID from GET /v1/projects/{id}/members response"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "JWT access token from login (auto-filled)"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string",
+      "description": "JWT refresh token from login (auto-filled)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Signup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('user_id', response.id);",
+                  "    console.log('User registered:', response.email);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"full_name\": \"Demo User\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "signup"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('access_token', response.access_token);",
+                  "    pm.environment.set('refresh_token', response.refresh_token);",
+                  "    console.log('Login successful! Tokens saved.');",
+                  "    console.log('Access token expires in:', response.expires_in, 'seconds');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('access_token', response.access_token);",
+                  "    pm.environment.set('refresh_token', response.refresh_token);",
+                  "    console.log('Tokens refreshed!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "refresh"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"SecurePass123!\",\n  \"new_password\": \"NewSecurePass456!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "change-password"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "logout"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health & Info",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API Root",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Supported Zones",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/zones",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "zones"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "API Keys",
+      "item": [
+        {
+          "name": "Create API Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('new_key_id', response.id);",
+                  "    pm.environment.set('new_api_key', response.key);",
+                  "    console.log('New API Key:', response.key);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Key\",\n  \"description\": \"API key created from Postman\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/keys",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "keys"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List API Keys",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/keys?include_inactive=false",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "keys"],
+              "query": [
+                {
+                  "key": "include_inactive",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get API Key Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/keys/{{new_key_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "keys", "{{new_key_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update API Key",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Key (Updated)\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/keys/{{new_key_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "keys", "{{new_key_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate API Key",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/keys/{{new_key_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "keys", "{{new_key_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get API Key Usage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/keys/{{new_key_id}}/usage",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "keys", "{{new_key_id}}", "usage"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate API Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('rotated_key_id', response.id);",
+                  "    console.log('Rotated API Key:', response.key);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/keys/{{new_key_id}}/rotate",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "keys", "{{new_key_id}}", "rotate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete API Key",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/keys/{{rotated_key_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "keys", "{{rotated_key_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Runs",
+      "item": [
+        {
+          "name": "Create Run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('run_id', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_name\": \"gpt-4\",\n  \"model_provider\": \"openai\",\n  \"region\": \"US-CA\",\n  \"duration_seconds\": 120,\n  \"input_tokens\": 1000,\n  \"output_tokens\": 500,\n  \"custom_metadata\": {\n    \"user_id\": \"postman-test\",\n    \"endpoint\": \"/api/chat\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/runs",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Runs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/runs?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Run Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/runs/{{run_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs", "{{run_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Run",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"custom_metadata\": {\n    \"updated\": true,\n    \"test\": \"postman\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/runs/{{run_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs", "{{run_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Run",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/runs/{{run_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs", "{{run_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Recommendations",
+      "item": [
+        {
+          "name": "Get Run Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/runs/{{run_id}}/recommendations",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs", "{{run_id}}", "recommendations"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regenerate Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/runs/{{run_id}}/recommendations?regenerate=true",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs", "{{run_id}}", "recommendations"],
+              "query": [
+                {
+                  "key": "regenerate",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Latest Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/recommendations/latest",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "recommendations", "latest"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recommendations Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/recommendations/summary",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "recommendations", "summary"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Limits & Usage",
+      "item": [
+        {
+          "name": "Create Monthly Limit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit_type\": \"monthly\",\n  \"max_emissions_kg\": 100.0,\n  \"max_runs\": 10000,\n  \"alert_threshold_1\": 70,\n  \"alert_threshold_2\": 90,\n  \"alert_threshold_3\": 100,\n  \"stop_runs_on_limit\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/limits",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "limits"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Project Limits",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/limits",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "limits"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current Usage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/usage",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "usage"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Alerts",
+      "item": [
+        {
+          "name": "Get All Alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/alerts?unread_only=false&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts"],
+              "query": [
+                {
+                  "key": "unread_only",
+                  "value": "false"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Unread Alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/alerts?unread_only=true",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts"],
+              "query": [
+                {
+                  "key": "unread_only",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Alert as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/alerts/{{alert_id}}/read",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts", "{{alert_id}}", "read"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Acknowledge Alert",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/alerts/{{alert_id}}/acknowledge",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts", "{{alert_id}}", "acknowledge"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Alert",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/alerts/{{alert_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts", "{{alert_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Team Collaboration",
+      "item": [
+        {
+          "name": "List Team Members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invite Team Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@allianz.com\",\n  \"role\": \"developer\",\n  \"can_create_runs\": true,\n  \"can_manage_limits\": false,\n  \"can_view_api_keys\": false,\n  \"can_invite_members\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Member Role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\",\n  \"can_manage_limits\": true,\n  \"can_view_api_keys\": true,\n  \"can_invite_members\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members", "{{user_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Team Member",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members", "{{user_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/summary",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "summary"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Emissions by Model",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/emissions-by-model",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "emissions-by-model"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Emissions by Region",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/emissions-by-region",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "emissions-by-region"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

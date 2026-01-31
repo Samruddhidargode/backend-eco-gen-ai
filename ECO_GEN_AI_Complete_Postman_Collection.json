@@ -1,0 +1,1327 @@
+{
+  "info": {
+    "name": "ECO GEN AI - Complete Carbon Platform API",
+    "description": "Complete API collection for carbon tracking platform - organized by user journey flow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "JWT access token from login"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string",
+      "description": "JWT refresh token from login"
+    },
+    {
+      "key": "api_key",
+      "value": "",
+      "type": "string",
+      "description": "Project API key from token creation"
+    },
+    {
+      "key": "organization_id",
+      "value": "",
+      "type": "string",
+      "description": "Organization ID"
+    },
+    {
+      "key": "project_id",
+      "value": "",
+      "type": "string",
+      "description": "Project ID"
+    },
+    {
+      "key": "run_id",
+      "value": "",
+      "type": "string",
+      "description": "Run ID"
+    },
+    {
+      "key": "alert_id",
+      "value": "",
+      "type": "string",
+      "description": "Alert ID"
+    },
+    {
+      "key": "limit_id",
+      "value": "",
+      "type": "string",
+      "description": "Limit ID"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string",
+      "description": "User ID"
+    },
+    {
+      "key": "token_id",
+      "value": "",
+      "type": "string",
+      "description": "API Token ID"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "description": "Start here - Sign up and login to get access tokens",
+      "item": [
+        {
+          "name": "1.1 Sign Up (New User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('user_id', response.id);",
+                  "    console.log('✅ User registered:', response.email);",
+                  "    console.log('📌 Saved user_id:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"developer@company.com\",\n  \"password\": \"SecurePass123\",\n  \"full_name\": \"John Developer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "signup"]
+            }
+          }
+        },
+        {
+          "name": "1.2 Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', response.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', response.refresh_token);",
+                  "    console.log('✅ Login successful!');",
+                  "    console.log('📌 Saved access_token and refresh_token');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "developer@company.com", "type": "text" },
+                { "key": "password", "value": "SecurePass123", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "1.3 Get My Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "1.4 Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', response.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', response.refresh_token);",
+                  "    console.log('✅ Tokens refreshed!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "1.5 Change Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"SecurePass123\",\n  \"new_password\": \"NewSecurePass456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/auth/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "1.6 Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/v1/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Organizations",
+      "description": "Create and manage organizations",
+      "item": [
+        {
+          "name": "2.1 Create Organization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('organization_id', response.id);",
+                  "    console.log('✅ Organization created:', response.name);",
+                  "    console.log('📌 Saved organization_id:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"GreenTech Solutions\",\n  \"description\": \"Building sustainable AI applications\",\n  \"industry\": \"Technology\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/organizations",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "organizations"]
+            }
+          }
+        },
+        {
+          "name": "2.2 Get All Organizations",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/organizations",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "organizations"]
+            }
+          }
+        },
+        {
+          "name": "2.3 Get Organization by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/organizations/{{organization_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "organizations", "{{organization_id}}"]
+            }
+          }
+        },
+        {
+          "name": "2.4 Update Organization",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"GreenTech Solutions Inc.\",\n  \"description\": \"Leading sustainable AI development\",\n  \"industry\": \"Technology\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/organizations/{{organization_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "organizations", "{{organization_id}}"]
+            }
+          }
+        },
+        {
+          "name": "2.5 Delete Organization",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/organizations/{{organization_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "organizations", "{{organization_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Projects",
+      "description": "Create and manage projects",
+      "item": [
+        {
+          "name": "3.1 Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('project_id', response.id);",
+                  "    console.log('✅ Project created:', response.name);",
+                  "    console.log('📌 Saved project_id:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Customer Support Chatbot\",\n  \"description\": \"AI chatbot for customer inquiries\",\n  \"organization_id\": \"{{organization_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects"]
+            }
+          }
+        },
+        {
+          "name": "3.2 Get All Projects",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/projects",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects"]
+            }
+          }
+        },
+        {
+          "name": "3.3 Get Project by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}"]
+            }
+          }
+        },
+        {
+          "name": "3.4 Update Project",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Customer Support Chatbot v2\",\n  \"description\": \"Enhanced AI chatbot with multilingual support\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}"]
+            }
+          }
+        },
+        {
+          "name": "3.5 Delete Project",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. API Tokens",
+      "description": "Generate API keys for your projects",
+      "item": [
+        {
+          "name": "4.1 Create API Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('api_key', response.token);",
+                  "    pm.collectionVariables.set('token_id', response.id);",
+                  "    console.log('✅ API Token created!');",
+                  "    console.log('📌 Saved api_key - USE THIS FOR AI RUN TRACKING');",
+                  "    console.log('⚠️ IMPORTANT: Save this token securely, it wont be shown again!');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Production API Key\",\n  \"expires_in_days\": 90\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/tokens",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "tokens"]
+            }
+          }
+        },
+        {
+          "name": "4.2 Get All Tokens for Project",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/tokens",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "tokens"]
+            }
+          }
+        },
+        {
+          "name": "4.3 Revoke Token",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/tokens/{{token_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "tokens", "{{token_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. AI Runs (Track Usage)",
+      "description": "Log AI model usage - THIS IS THE CORE FEATURE",
+      "item": [
+        {
+          "name": "5.1 Log AI Run - GPT-4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('run_id', response.id);",
+                  "    console.log('✅ Run logged! Carbon:', response.carbon_grams, 'g');",
+                  "    console.log('📌 Saved run_id:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"model_name\": \"gpt-4\",\n  \"provider\": \"openai\",\n  \"input_tokens\": 1500,\n  \"output_tokens\": 500,\n  \"request_type\": \"chat\",\n  \"region\": \"us-east-1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/runs",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs"]
+            }
+          }
+        },
+        {
+          "name": "5.2 Log AI Run - Claude",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"model_name\": \"claude-3-opus\",\n  \"provider\": \"anthropic\",\n  \"input_tokens\": 2000,\n  \"output_tokens\": 800,\n  \"request_type\": \"chat\",\n  \"region\": \"eu-west-1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/runs",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs"]
+            }
+          }
+        },
+        {
+          "name": "5.3 Log AI Run - GPT-3.5",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"model_name\": \"gpt-3.5-turbo\",\n  \"provider\": \"openai\",\n  \"input_tokens\": 500,\n  \"output_tokens\": 200,\n  \"request_type\": \"chat\",\n  \"region\": \"us-east-1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/runs",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs"]
+            }
+          }
+        },
+        {
+          "name": "5.4 Log AI Run - Gemini",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"model_name\": \"gemini-pro\",\n  \"provider\": \"google\",\n  \"input_tokens\": 1000,\n  \"output_tokens\": 400,\n  \"request_type\": \"chat\",\n  \"region\": \"us-central1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/runs",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs"]
+            }
+          }
+        },
+        {
+          "name": "5.5 Get All Runs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/runs?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.6 Get Run by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/runs/{{run_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "runs", "{{run_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Emissions",
+      "description": "View carbon emissions data",
+      "item": [
+        {
+          "name": "6.1 Get All Emissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/emissions?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "emissions"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.2 Get Emissions with Date Range",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/emissions?project_id={{project_id}}&start_date=2026-01-01&end_date=2026-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "emissions"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" },
+                { "key": "start_date", "value": "2026-01-01" },
+                { "key": "end_date", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.3 Export Emissions (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/emissions/export?project_id={{project_id}}&format=csv",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "emissions", "export"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" },
+                { "key": "format", "value": "csv" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.4 Export Emissions (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/emissions/export?project_id={{project_id}}&format=json",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "emissions", "export"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" },
+                { "key": "format", "value": "json" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Dashboard",
+      "description": "Analytics and summary views",
+      "item": [
+        {
+          "name": "7.1 Get Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/summary?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "summary"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.2 Get Emissions by Model",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/emissions-by-model?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "emissions-by-model"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.3 Get Emissions by Region",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/emissions-by-region?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "emissions-by-region"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.4 Get Emissions Timeline (Daily)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/timeline?project_id={{project_id}}&period=day",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "timeline"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" },
+                { "key": "period", "value": "day" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.5 Get Emissions Timeline (Weekly)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/timeline?project_id={{project_id}}&period=week",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "timeline"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" },
+                { "key": "period", "value": "week" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.6 Get Emissions Timeline (Monthly)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/dashboard/timeline?project_id={{project_id}}&period=month",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "dashboard", "timeline"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" },
+                { "key": "period", "value": "month" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Recommendations",
+      "description": "Get AI optimization recommendations",
+      "item": [
+        {
+          "name": "8.1 Get Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/recommendations?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "recommendations"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "8.2 Get Recommendations (High Priority)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/recommendations?project_id={{project_id}}&min_priority=high",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "recommendations"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" },
+                { "key": "min_priority", "value": "high" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Model Benchmarks",
+      "description": "Compare AI model efficiency",
+      "item": [
+        {
+          "name": "9.1 Get All Benchmarks",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/benchmarks",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "benchmarks"]
+            }
+          }
+        },
+        {
+          "name": "9.2 Get Benchmarks by Provider",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/benchmarks?provider=openai",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "benchmarks"],
+              "query": [
+                { "key": "provider", "value": "openai" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9.3 Compare Models",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/benchmarks/compare?models=gpt-4,claude-3-opus,gpt-3.5-turbo,gemini-pro",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "benchmarks", "compare"],
+              "query": [
+                { "key": "models", "value": "gpt-4,claude-3-opus,gpt-3.5-turbo,gemini-pro" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9.4 Get Benchmark by Model Name",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/benchmarks/gpt-4",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "benchmarks", "gpt-4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Alerts",
+      "description": "Configure alerts for carbon thresholds",
+      "item": [
+        {
+          "name": "10.1 Create Alert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('alert_id', response.id);",
+                  "    console.log('✅ Alert created!');",
+                  "    console.log('📌 Saved alert_id:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"alert_type\": \"threshold\",\n  \"threshold_value\": 50.0,\n  \"notification_channels\": [\"email\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/alerts",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts"]
+            }
+          }
+        },
+        {
+          "name": "10.2 Get All Alerts",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/alerts?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.3 Get Alert by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/alerts/{{alert_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts", "{{alert_id}}"]
+            }
+          }
+        },
+        {
+          "name": "10.4 Update Alert",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"threshold_value\": 75.0,\n  \"notification_channels\": [\"email\", \"slack\"],\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/alerts/{{alert_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts", "{{alert_id}}"]
+            }
+          }
+        },
+        {
+          "name": "10.5 Delete Alert",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/alerts/{{alert_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "alerts", "{{alert_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Limits",
+      "description": "Set carbon usage limits",
+      "item": [
+        {
+          "name": "11.1 Create Limit (Monthly)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('limit_id', response.id);",
+                  "    console.log('✅ Limit created!');",
+                  "    console.log('📌 Saved limit_id:', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"limit_type\": \"monthly\",\n  \"threshold_kg\": 100.0,\n  \"alert_at_percentage\": 80\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/limits",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "limits"]
+            }
+          }
+        },
+        {
+          "name": "11.2 Create Limit (Daily)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"limit_type\": \"daily\",\n  \"threshold_kg\": 5.0,\n  \"alert_at_percentage\": 90\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/limits",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "limits"]
+            }
+          }
+        },
+        {
+          "name": "11.3 Get All Limits",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/limits?project_id={{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "limits"],
+              "query": [
+                { "key": "project_id", "value": "{{project_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.4 Get Limit by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/limits/{{limit_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "limits", "{{limit_id}}"]
+            }
+          }
+        },
+        {
+          "name": "11.5 Update Limit",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"threshold_kg\": 150.0,\n  \"alert_at_percentage\": 75,\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/limits/{{limit_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "limits", "{{limit_id}}"]
+            }
+          }
+        },
+        {
+          "name": "11.6 Delete Limit",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/limits/{{limit_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "limits", "{{limit_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Team Collaboration",
+      "description": "Manage project team members",
+      "item": [
+        {
+          "name": "12.1 Add Team Member",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_email\": \"teammate@company.com\",\n  \"role\": \"developer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members"]
+            }
+          }
+        },
+        {
+          "name": "12.2 Get Project Members",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members"]
+            }
+          }
+        },
+        {
+          "name": "12.3 Update Member Role",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members", "{{user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "12.4 Remove Team Member",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/v1/projects/{{project_id}}/members/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "projects", "{{project_id}}", "members", "{{user_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Health & Info",
+      "description": "API health checks and info",
+      "item": [
+        {
+          "name": "13.1 Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "13.2 API Root",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
